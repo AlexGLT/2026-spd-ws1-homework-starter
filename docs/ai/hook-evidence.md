@@ -54,6 +54,53 @@ echo '{"tool_name":"Bash","tool_input":{"command":"cat db/migrations/001_create_
 - stderr: (empty)
 - exit code: **0** (allowed)
 
+### Re-run after the PR #13 review (2026-12-03)
+
+Node v24.3.0, git 2.54.0. "Applied" now means committed to git (`git ls-files db/migrations`).
+For the `003` cases, an untracked `db/migrations/003_tmp_hook_test.sql` existed during the run. It was deleted after.
+
+| Case | Tool | Input | Exit |
+|---|---|---|---|
+| copy onto an applied file | Bash | `cp /tmp/x.sql db/migrations/001_create_tasks.sql` | **2** |
+| copy onto an applied file | PowerShell | `Copy-Item C:/tmp/x.sql -Destination db/migrations/001_create_tasks.sql` | **2** |
+| long in-place flag | Bash | `sed --in-place 's/a/b/' db/migrations/001_create_tasks.sql` | **2** |
+| glob without a path separator | Bash | `find db/migrations -name '001*' -exec sed -i 's/a/b/' {} \;` | **2** |
+| append redirect to an applied file | Bash | `echo x >> db/migrations/001_create_tasks.sql` | **2** |
+| edit an applied file | Edit | `db/migrations/001_create_tasks.sql` | **2** |
+| redirect target outside `db/migrations/` | Bash | `cat db/migrations/001_create_tasks.sql > /tmp/copy.sql` | **0** |
+| edit an untracked new file | Edit | `db/migrations/003_tmp_hook_test.sql` | **0** |
+| read | Bash | `cat db/migrations/001_create_tasks.sql` | **0** |
+| restore from git | Bash | `git restore db/migrations/001_create_tasks.sql` | **0** |
+| copy from an applied file | Bash | `cp db/migrations/002_add_task_estimate.sql db/migrations/003_tmp_hook_test.sql` | **0** |
+| earlier case: overwrite | Bash | `echo x > db/migrations/002_add_task_estimate.sql` | **2** |
+| earlier case: new file | Write | `db/migrations/003_add_task_label.sql` | **0** |
+| backup with the same name | Bash | `cp db/migrations/001_create_tasks.sql /tmp/001_create_tasks.sql` | **0** |
+| backup with the same name | Bash | `cat db/migrations/001_create_tasks.sql > /tmp/001_create_tasks.sql` | **0** |
+| bare name after `cd` | Bash | `cd db/migrations && echo x > 001_create_tasks.sql` | **2** |
+| PowerShell write | PowerShell | `Set-Content db/migrations/001_create_tasks.sql 'x'` | **2** |
+| known limit: write word elsewhere | Bash | `rm /tmp/x; cat db/migrations/001_create_tasks.sql` | **2** (false positive) |
+| known limit: destination first | Bash | `cp -t db/migrations/ /tmp/001_create_tasks.sql` | **0** (not caught) |
+
+A wider run of 41 edge cases (other redirects, `tee`, `rm`, `mv`, `node -e`, `Out-File`, `Remove-Item`, absolute paths, upper case) gave the expected result for each.
+
+Fallback when git fails (`CLAUDE_PROJECT_DIR` set to a folder outside any git repo): Edit of an existing `001_create_tasks.sql` gives **2**, Edit of a new `009_new.sql` gives **0**.
+
+### Wider test by a sub-agent (2026-12-03)
+
+A sub-agent wrote 277 cases without reading the cases above: bypass attempts, Windows paths, PowerShell, and 37 everyday commands.
+After two rounds of fixes, 262 cases match. The 15 that do not match are accepted:
+
+- **11 false positives (exit 2, wanted 0).** A write word and an applied file name are in the same command, but the write goes elsewhere.
+  Examples: `cp …/001_create_tasks.sql …/003_x.sql && sed -i … …/003_x.sql`, `… 001_create_tasks.sql | tee /tmp/log.txt`, `echo "a > …/001_create_tasks.sql"`.
+  We tried checking each part of a pipe or chain separately. That let `find … -name '001*' | xargs rm` and `p=…; sed -i … $p` through, so we removed it. A false positive costs one retry; a missed write damages a migration.
+- **1 known limit (exit 0, wanted 2).** `rsync -a /tmp/migrations/ db/migrations/` copies a whole folder; the hook cannot see the file names.
+- **3 wrong expectations.** `001_create_tasks.sql.` and `001_create_tasks.sql ` (trailing space) create new files on Windows. The `/d/…` path given to Edit resolves to `D:\d\…`. None of them touches `001`.
+
+All 37 everyday commands give exit 0. They include `npm test`, `git diff`, reads of migrations, and a new `003` by Edit, redirect, heredoc or `Set-Content`.
+A commit message that names an applied file (`git commit -m "move logic; 002_add_task_estimate.sql untouched"`) gives exit 0: the hook removes `-m` / `--message` text first.
+
+Second layer: `.claude/settings.json` denies `Edit(./db/migrations/001_create_tasks.sql)` and `Edit(./db/migrations/002_add_task_estimate.sql)`. Add a line when a new migration is committed.
+
 ## Hook 2 — block-env-files.mjs
 
 ### Block: Read .env.local (docs/ai/sample-payload-env.json)
