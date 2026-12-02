@@ -20,6 +20,7 @@ Team Tasks app. Next.js 16 (App Router), React 19, TypeScript strict, built-in `
 - Keep business rules in `lib/`. Functions take `db` as a parameter.
 - Task status moves `todo → doing → done`. `done` is final. Do not skip `doing`.
 - Keep package versions pinned exactly (no `^`).
+- Never edit a migration that is committed to git. Treat it as applied. Add a new numbered file in `db/migrations/`.
 
 ## Harness files
 - Every rule, skill, subagent and hook file needs an owner header. Use `docs/ai/templates/rule-header.md`.
