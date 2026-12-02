@@ -6,6 +6,9 @@ is the agent harness around it.
 
 **Start here: [HOMEWORK.md](HOMEWORK.md)** — task, deliverables, how to submit, rubric.
 
+**Homework 1.2 (traceability): [HOMEWORK-1.2.md](HOMEWORK-1.2.md)** — ticket [TASK-7](docs/tickets/TASK-7.md),
+CI files in [docs/ai/ci/](docs/ai/ci/README.md), deadline Wed 02.12.2026 23:59 (Kyiv).
+
 ## Run it
 
 Needs Node.js 22.13 or newer (Node 24 LTS recommended) and Claude Code 2.1.281 or newer.
@@ -31,6 +34,8 @@ The app is at http://localhost:3000, the API at `/api/tasks` (`GET`, `POST`) and
 | `db/migrations/` | applied migrations — a good candidate for a protecting hook |
 | `app/api/` | route handlers |
 | `docs/ai/templates/` | templates for the homework |
+| `docs/tickets/` | tickets to deliver (HW 1.2) |
+| `docs/ai/ci/` | copy-paste CI gates (HW 1.2), not active here |
 
 There is deliberately **no** `AGENTS.md`, no `.claude/` and no CODEOWNERS yet. Adding them is the homework.
 Note: `npm run dev` (Next.js 16) creates an `AGENTS.md` with a managed Next.js block; see HOMEWORK.md.
