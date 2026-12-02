@@ -16,6 +16,8 @@
     ],
     "ask": [
       "Bash(npm run db:reset)",
+      "Bash(npm run db:reset *)",
+      "Bash(node scripts/db-reset.mjs*)",
       "Bash(npm install:*)",
       "Bash(git add:*)",
       "Bash(git commit:*)",

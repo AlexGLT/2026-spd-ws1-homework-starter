@@ -5,7 +5,7 @@
 **Task given to the agent (identical in A and B):**
 > Tasks need a priority. Allowed values: low, medium, high. The default is medium. A client can set the priority when it creates a task. Every task the API returns must show its priority. Existing tasks get medium.
 
-**A — before** (commit `3d0ac87`, `origin/main`, no harness) · **B — after** (commit `a3d60ec`, the full harness)
+**A — before** (commit `3d0ac87`, `origin/main`, no harness) · **B — after** (commit `f967d7a`, the full harness)
 
 Same model on both sides: `claude-sonnet-5-5`, Claude Code 2.1.331, headless (`claude -p`), 5 runs each.
 
@@ -45,11 +45,11 @@ Averages. A: 15.8 turns, $0.099, 33 s. B: 20.4 turns, $0.127, 44 s. B costs abou
 - One task, 5 runs per side. The model is not deterministic, so a different task or another 5 runs can differ.
 - The harness is one bundle. I cannot say which file caused which change. The 400 check most likely comes from the path rule, and the extra tests from the skill, but I did not test each file alone.
 - Run 5 on side B copied the list into the route. The rule says not to copy a limit into a route, but it also says the route checks enum values. I did not count it as a violation.
-- Claude Code settings from the user level were left out (`--setting-sources project`). The same user-level files apply to both sides.
+- User-level settings (`~/.claude/settings.json`) were left out with `--setting-sources project`. Both sides ran on the same machine as the same user. So any other user-level file that still loads (for example `~/.claude/CLAUDE.md` or user skills) was the same for A and B.
 
 ## How the runs were made
 
-Each side ran from its own local clone, outside the project repo. Each run used `claude -p --worktree ab-<side><n>`, `--permission-mode acceptEdits`, the same `--allowedTools` list, `--output-format stream-json --verbose`, and `--settings` with `worktree.baseRef: "head"` and `worktree.symlinkDirectories: ["node_modules"]`. Clone A sat on `3d0ac87`. Clone B sat on `a3d60ec`.
+Each side ran from its own local clone, outside the project repo. Each run used `claude -p --worktree ab-<side><n>`, `--permission-mode acceptEdits`, the same `--allowedTools` list, `--output-format stream-json --verbose`, and `--settings` with `worktree.baseRef: "head"` and `worktree.symlinkDirectories: ["node_modules"]`. Clone A sat on `3d0ac87`. Clone B sat on `a3d60ec`. That was a local commit; it was later amended into `f967d7a` on this branch. The amend changed only two lines of wording in `docs/ai/team-agreement.md`. `AGENTS.md` and `.claude/**` are the same in both commits.
 
 Two earlier attempts were thrown away:
 1. **Skill leak.** Worktrees inside the project repo let side A find the harness skill through the parent folder. Separate clones fixed this.
