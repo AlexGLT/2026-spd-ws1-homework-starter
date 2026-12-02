@@ -14,10 +14,10 @@ Levels: **L0** no agent · **L1** agent suggests, human writes · **L2** agent w
 | Tests only (`lib/*.test.ts`) | L3 | `npm test` green; new test fails without the change | PR reviewer |
 | Business rule in `lib/` | L2 | `npm test` and `npm run typecheck` green; each test fails when the rule is wrong | PR reviewer |
 | API route in `app/api/` | L2 | Manual check: bad input gives 400, rule failure gives 422; `npm run typecheck` green (L3 after route tests are written) | PR reviewer |
-| New DB migration (`db/migrations/`) | L2 | App starts on a fresh DB after `npm run db:reset`; the PR says how to undo it (a new migration, no `down` file) | Owner (`@AlexGLT`) |
+| New DB migration (`db/migrations/`) | L2 | `npm test` green; the upgrade test from `add-migration` step 3; the PR says how to undo it (a new migration, no `down` file) | Owner (`@AlexGLT`) |
 | Dependency in `package.json` | L2 | Exact version, no `^`; `npm test` green | Owner (`@AlexGLT`) |
 | Harness files (`AGENTS.md`, `.claude/**`, `docs/ai/**`) | L2 | Owner header present; a fresh session can start a task from the repo alone | CODEOWNERS owner |
-| Editing an applied migration (`001`, `002`) | L0 | Blocked by hook | — |
+| Editing an applied migration (committed to git) | L0 | Blocked by hook | — |
 
 Rule of thumb: a change type goes one level up only when its check is cheap, independent of the agent, and runs every time.
 No CI exists today, so no change type reaches L4.
