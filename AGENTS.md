@@ -29,3 +29,4 @@ Team Tasks app. Next.js 16 (App Router), React 19, TypeScript strict, built-in `
 ## Pointers
 - Team AI agreement (autonomy, checks, owners): `docs/ai/team-agreement.md`
 - Handoff note for the end of a session: `docs/ai/handoff-template.md`
+- Commit trailers (`Refs:`, `Assisted-by:`, `Evidence:`): `.claude/rules/commits.md`
