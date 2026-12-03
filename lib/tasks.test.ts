@@ -31,3 +31,25 @@ describe("tasks", () => {
     expect(() => moveTask(db, t.id, "done")).toThrow(RuleViolation);
   });
 });
+
+// TASK-7: estimates in whole hours. Spec: docs/specs/TASK-7.md
+describe("estimateHours (TASK-7)", () => {
+  it.each([1, 40])("accepts %j", (value) => {
+    expect(createTask(db, { title: "Estimate", estimateHours: value }).estimateHours).toBe(value);
+  });
+
+  it.each([0, 41, 1.5, "3", "abc"])("rejects %j and stores nothing", (value) => {
+    expect(() => createTask(db, { title: "Estimate", estimateHours: value })).toThrow(
+      new RuleViolation("estimateHours must be a whole number 1..40"),
+    );
+    expect(listTasks(db)).toHaveLength(0);
+  });
+
+  it("stores null when estimateHours is omitted", () => {
+    expect(createTask(db, { title: "No estimate" }).estimateHours).toBeNull();
+  });
+
+  it("stores null when estimateHours is null (decision D3)", () => {
+    expect(createTask(db, { title: "Null estimate", estimateHours: null }).estimateHours).toBeNull();
+  });
+});
